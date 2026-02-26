@@ -1,65 +1,100 @@
-import Image from "next/image";
+// app/page.tsx
+'use client';
+
+import { useState, useEffect } from 'react';
+import Image from 'next/image';
+import { FLAVORS, DEFAULT_FLAVOR, Flavor } from '@/constants/flavors';
+import Navbar from '@/components/Navbar';
+import styles from './page.module.css';
 
 export default function Home() {
+  const [currentFlavor, setCurrentFlavor] = useState<Flavor>(DEFAULT_FLAVOR);
+  const [isTransitioning, setIsTransitioning] = useState(false);
+
+  useEffect(() => {
+    setIsTransitioning(true);
+    const timer = setTimeout(() => setIsTransitioning(false), 600);
+    document.body.classList.remove('theme-strawberry', 'theme-blueberry', 'theme-chocolate');
+    document.body.classList.add(`theme-${currentFlavor.id}`);
+    return () => clearTimeout(timer);
+  }, [currentFlavor]);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
+    <>
+      <Navbar />
+
+      <main
+        className={`${styles.hero} ${isTransitioning ? styles.heroTransitionOut : styles.heroTransitionIn}`}
+      >
+        <div className={styles.heroRow}>
+          {/* Left */}
+          <div className={styles.leftColumn}>
+            <div className={styles.titleWrapper}>
+              <h1 className={styles.title}>
+                {currentFlavor.name}
+              </h1>
+            </div>
+
+            <p className={styles.description}>
+              {currentFlavor.description}
+            </p>
+
+            <div className={styles.buttons}>
+              <button>Order Now</button>
+              <button
+                style={{
+                  background: 'transparent',
+                  border: '2px solid #000000',
+                  color: '#000000',
+                  borderRadius: '50px',
+                }}
+              >
+                View Menu
+              </button>
+            </div>
+
+            <div className={styles.smallDonuts}>
+              {FLAVORS.map((flavor) => (
+                <div
+                  key={flavor.id}
+                  onClick={() => setCurrentFlavor(flavor)}
+                  style={{
+                    cursor: 'pointer',
+                    transition: 'transform 0.4s ease, box-shadow 0.4s ease',
+                    transform: currentFlavor.id === flavor.id ? 'scale(1.3) rotate(5deg)' : 'scale(1)',
+                  }}
+                >
+                  <Image
+                    src={flavor.smallImage}
+                    alt={flavor.shortName}
+                    width={120}
+                    height={120}
+                    style={{
+                      borderRadius: '50%',
+                      border: `3px solid ${flavor.accentColor}`,
+                      boxShadow:
+                        currentFlavor.id === flavor.id
+                          ? `0 0 30px ${flavor.accentColor}80`
+                          : 'none',
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Right */}
+          <div className={styles.mainDonutContainer}>
             <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+              src={currentFlavor.mainImage}
+              alt={currentFlavor.name}
+              fill
+              style={{ objectFit: 'contain' }}
+              priority
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          </div>
         </div>
       </main>
-    </div>
+    </>
   );
 }
